@@ -1,0 +1,217 @@
+/// All measures. Definitions in plain words: docs/business_questions.md
+table 'Key Measures'
+
+	/// Quantity x unit price on order lines that were not cancelled, excluding GST.
+	measure Spend = CALCULATE ( SUM ( 'Order Line'[Order Amount] ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: "₹"#,0
+		displayFolder: Spend
+
+	/// Spend in the same period one year earlier.
+	measure 'Spend Last Year' = CALCULATE ( [Spend], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: "₹"#,0
+		displayFolder: Spend
+
+	/// Change from last year. Blank unless one fiscal year is in view.
+	measure 'Spend Growth' =
+			IF (
+				HASONEVALUE ( 'Date'[Fiscal Year] ),
+				DIVIDE ( [Spend] - [Spend Last Year], [Spend Last Year] )
+			)
+		formatString: 0.0%
+		displayFolder: Spend
+
+	/// A vendor's part of the spend currently in view.
+	measure 'Share of Vendor Spend' = DIVIDE ( [Spend], CALCULATE ( [Spend], ALLSELECTED ( Vendor ) ) )
+		formatString: 0.0%
+		displayFolder: Spend
+
+	/// 1 is the vendor with the most spend.
+	measure 'Vendor Spend Rank' =
+			IF (
+				HASONEVALUE ( Vendor[Vendor Name] ) && NOT ISBLANK ( [Spend] ),
+				RANKX ( ALLSELECTED ( Vendor[Vendor Name] ), [Spend] )
+			)
+		formatString: #,0
+		displayFolder: Spend
+
+	/// Part of spend that went through a tender.
+	measure 'Tender Spend Share' = DIVIDE ( CALCULATE ( [Spend], 'Order Line'[Buying Route] = "Tender" ), [Spend] )
+		formatString: 0.0%
+		displayFolder: Spend
+
+	/// Purchase orders that were not cancelled.
+	measure 'Order Count' = CALCULATE ( DISTINCTCOUNT ( 'Order Line'[PO Number] ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: #,0
+		displayFolder: Spend
+
+	/// Order lines that were not cancelled.
+	measure 'Order Line Count' = CALCULATE ( COUNTROWS ( 'Order Line' ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: #,0
+		displayFolder: Spend
+
+	/// Billed by vendors so far, excluding GST.
+	measure 'Invoiced Amount' = SUM ( Invoice[Invoice Amount] )
+		formatString: "₹"#,0
+		displayFolder: Invoices
+
+	/// Billed because the invoice price was above the order price.
+	measure 'Price Overbilled' = SUM ( Invoice[Price Overbilled Amount] )
+		formatString: "₹"#,0
+		displayFolder: Invoices
+
+	/// Billed for more than the quantity accepted, at the order price.
+	measure 'Quantity Overbilled' = SUM ( Invoice[Quantity Overbilled Amount] )
+		formatString: "₹"#,0
+		displayFolder: Invoices
+
+	/// Price and quantity overbilling together.
+	measure 'Total Overbilled' = [Price Overbilled] + [Quantity Overbilled]
+		formatString: "₹"#,0
+		displayFolder: Invoices
+
+	/// Lines whose delivery can be judged. Leaves out Not due, Unknown and Cancelled.
+	measure 'Judged Line Count' =
+			CALCULATE (
+				COUNTROWS ( 'Order Line' ),
+				'Order Line'[Delivery Status] IN { "On time", "Late", "Overdue" }
+			)
+		formatString: #,0
+		displayFolder: Delivery
+
+	/// Lines that arrived late or are overdue.
+	measure 'Late Line Count' =
+			CALCULATE (
+				COUNTROWS ( 'Order Line' ),
+				'Order Line'[Delivery Status] IN { "Late", "Overdue" }
+			)
+		formatString: #,0
+		displayFolder: Delivery
+
+	/// Late and overdue lines as a part of the lines that can be judged.
+	measure 'Late Rate' = DIVIDE ( [Late Line Count], [Judged Line Count] )
+		formatString: 0.0%
+		displayFolder: Delivery
+
+	/// Late rate by the month delivery was due. Use this one on a time axis.
+	measure 'Late Rate by Promised Date' =
+			CALCULATE (
+				[Late Rate],
+				USERELATIONSHIP ( 'Order Line'[Promised Date], 'Date'[Date] )
+			)
+		formatString: 0.0%
+		displayFolder: Delivery
+
+	/// Days past the promised date, added up over late and overdue lines.
+	measure 'Total Days Late' = SUM ( 'Order Line'[Days Late] )
+		formatString: #,0
+		displayFolder: Delivery
+
+	/// Average days past the promised date, for late and overdue lines.
+	measure 'Average Days Late' = DIVIDE ( [Total Days Late], [Late Line Count] )
+		formatString: #,0.0
+		displayFolder: Delivery
+
+	/// Amount above the median price for the same item in the same quarter. An upper limit on savings.
+	measure 'Paid Above Benchmark' = SUM ( 'Order Line'[Paid Above Benchmark Amount] )
+		formatString: "₹"#,0
+		displayFolder: Prices
+
+	/// Paid above benchmark as a part of spend.
+	measure 'Paid Above Benchmark Share' = DIVIDE ( [Paid Above Benchmark], [Spend] )
+		formatString: 0.0%
+		displayFolder: Prices
+
+	/// Lowest unit price paid. Only meaningful for one item.
+	measure 'Lowest Price' = CALCULATE ( MIN ( 'Order Line'[Unit Price] ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: "₹"#,0.00
+		displayFolder: Prices
+
+	/// Highest unit price paid. Only meaningful for one item.
+	measure 'Highest Price' = CALCULATE ( MAX ( 'Order Line'[Unit Price] ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: "₹"#,0.00
+		displayFolder: Prices
+
+	/// How far the highest price is above the lowest, for one item.
+	measure 'Price Spread' =
+			IF (
+				HASONEVALUE ( Item[Item Code] ),
+				DIVIDE ( [Highest Price] - [Lowest Price], [Lowest Price] )
+			)
+		formatString: 0.0%
+		displayFolder: Prices
+
+	/// Number of vendors bought from.
+	measure 'Vendors Used' = CALCULATE ( DISTINCTCOUNT ( 'Order Line'[Vendor Key] ), 'Order Line'[Is Cancelled] = FALSE () )
+		formatString: #,0
+		displayFolder: Prices
+
+	/// All tenders, by publish date.
+	measure 'Tender Count' = COUNTROWS ( Tender )
+		formatString: #,0
+		displayFolder: Tenders
+
+	/// Tenders that led to an order.
+	measure 'Completed Tender Count' = CALCULATE ( COUNTROWS ( Tender ), Tender[Is Completed] = TRUE () )
+		formatString: #,0
+		displayFolder: Tenders
+
+	/// Cycle days added up over completed tenders.
+	measure 'Total Cycle Days' = SUM ( Tender[Cycle Days] )
+		formatString: #,0
+		displayFolder: Tenders
+
+	/// Days from purchase request to order.
+	measure 'Average Cycle Days' = DIVIDE ( [Total Cycle Days], [Completed Tender Count] )
+		formatString: #,0.0
+		displayFolder: Tenders
+
+	/// Purchase request to publishing.
+	measure 'Average Preparation Days' = AVERAGE ( Tender[Preparation Days] )
+		formatString: #,0.0
+		displayFolder: Tenders
+
+	/// Publishing to bid closing.
+	measure 'Average Bidding Days' = AVERAGE ( Tender[Bidding Days] )
+		formatString: #,0.0
+		displayFolder: Tenders
+
+	/// Bid closing to award.
+	measure 'Average Evaluation Days' = AVERAGE ( Tender[Evaluation Days] )
+		formatString: #,0.0
+		displayFolder: Tenders
+
+	/// Award to order.
+	measure 'Average Ordering Days' = AVERAGE ( Tender[Ordering Days] )
+		formatString: #,0.0
+		displayFolder: Tenders
+
+	/// Awarded amount against the estimate. Negative means below it.
+	measure 'Award Against Estimate' =
+			VAR Awarded = SUM ( Tender[Awarded Amount] )
+			VAR Estimated =
+				CALCULATE (
+					SUM ( Tender[Estimated Value] ),
+					FILTER ( Tender, NOT ISBLANK ( Tender[Awarded Amount] ) )
+				)
+			RETURN
+				DIVIDE ( Awarded - Estimated, Estimated )
+		formatString: 0.0%
+		displayFolder: Tenders
+
+	/// Reporting date, as text for a card.
+	measure 'As Of' = "As of " & FORMAT ( MAX ( 'Report Info'[As Of Date] ), "d mmmm yyyy" )
+		displayFolder: Notes
+
+	/// Says that the data is generated. Show it on every page.
+	measure 'Data Note' = MAX ( 'Report Info'[Note Text] )
+		displayFolder: Notes
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition 'Key Measures' = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})

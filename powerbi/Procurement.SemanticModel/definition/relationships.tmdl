@@ -1,0 +1,60 @@
+relationship 'Order Line Vendor to Vendor'
+	fromColumn: 'Order Line'.'Vendor Key'
+	toColumn: Vendor.'Vendor Key'
+
+relationship 'Order Line Item to Item'
+	fromColumn: 'Order Line'.'Item Key'
+	toColumn: Item.'Item Key'
+
+relationship 'Order Line Category to Category'
+	fromColumn: 'Order Line'.'Category Key'
+	toColumn: Category.'Category Key'
+
+relationship 'Order Line Department to Department'
+	fromColumn: 'Order Line'.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'Invoice Vendor to Vendor'
+	fromColumn: Invoice.'Vendor Key'
+	toColumn: Vendor.'Vendor Key'
+
+relationship 'Invoice Item to Item'
+	fromColumn: Invoice.'Item Key'
+	toColumn: Item.'Item Key'
+
+relationship 'Invoice Category to Category'
+	fromColumn: Invoice.'Category Key'
+	toColumn: Category.'Category Key'
+
+relationship 'Invoice Department to Department'
+	fromColumn: Invoice.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'Tender Vendor to Vendor'
+	fromColumn: Tender.'Vendor Key'
+	toColumn: Vendor.'Vendor Key'
+
+relationship 'Tender Category to Category'
+	fromColumn: Tender.'Category Key'
+	toColumn: Category.'Category Key'
+
+relationship 'Tender Department to Department'
+	fromColumn: Tender.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 'Order Line Order Date to Date'
+	fromColumn: 'Order Line'.'Order Date'
+	toColumn: Date.Date
+
+relationship 'Order Line Promised Date to Date'
+	isActive: false
+	fromColumn: 'Order Line'.'Promised Date'
+	toColumn: Date.Date
+
+relationship 'Invoice Invoice Date to Date'
+	fromColumn: Invoice.'Invoice Date'
+	toColumn: Date.Date
+
+relationship 'Tender Published Date to Date'
+	fromColumn: Tender.'Published Date'
+	toColumn: Date.Date

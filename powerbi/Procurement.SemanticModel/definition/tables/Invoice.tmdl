@@ -1,0 +1,120 @@
+/// One row per invoice.
+table Invoice
+
+	column 'Invoice Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: invoice_key
+
+	column 'Invoice Number'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: invoice_number
+
+	column 'PO Number'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: po_number
+
+	column 'Line Number'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: line_number
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+	column 'Vendor Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendor_key
+
+	column 'Item Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: item_key
+
+	column 'Category Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_key
+
+	column 'Quantity Billed'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: quantity_billed
+
+	column 'Unit Price Billed'
+		dataType: decimal
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: unit_price_billed
+
+	column 'Order Unit Price'
+		dataType: decimal
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: order_unit_price
+
+	column 'Invoice Amount'
+		dataType: decimal
+		isHidden
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: invoice_amount
+
+	column 'Price Overbilled Amount'
+		dataType: decimal
+		isHidden
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: price_overbilled_amount
+
+	column 'Quantity Overbilled Amount'
+		dataType: decimal
+		isHidden
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: quantity_overbilled_amount
+
+	partition Invoice = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "fact_invoice"]}[Data],
+					Selected = Table.SelectColumns(Data, {"invoice_key", "invoice_number", "po_number", "line_number", "invoice_date", "vendor_key", "item_key", "category_key", "department_key", "quantity_billed", "unit_price_billed", "order_unit_price", "invoice_amount", "price_overbilled_amount", "quantity_overbilled_amount"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"invoice_key", Int64.Type},
+						{"invoice_number", type text},
+						{"po_number", type text},
+						{"line_number", Int64.Type},
+						{"invoice_date", type date},
+						{"vendor_key", Int64.Type},
+						{"item_key", Int64.Type},
+						{"category_key", Int64.Type},
+						{"department_key", Int64.Type},
+						{"quantity_billed", Int64.Type},
+						{"unit_price_billed", Currency.Type},
+						{"order_unit_price", Currency.Type},
+						{"invoice_amount", Currency.Type},
+						{"price_overbilled_amount", Currency.Type},
+						{"quantity_overbilled_amount", Currency.Type}
+					})
+				in
+					Typed

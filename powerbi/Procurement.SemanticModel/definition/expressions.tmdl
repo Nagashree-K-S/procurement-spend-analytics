@@ -1,0 +1,4 @@
+/// PostgreSQL server and port. Change it under Transform data > Edit parameters.
+expression Server = "localhost:5433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "procurement" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

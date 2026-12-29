@@ -1,0 +1,22 @@
+# Local tools, database files and secrets
+.tools/
+.pgdata/
+.venv/
+.env
+
+# Rebuilt by `procurement run`
+data/
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Power BI per-user cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Personal planning notes, kept local
+PROJECT_PLAN.md

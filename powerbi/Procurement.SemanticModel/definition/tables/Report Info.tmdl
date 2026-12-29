@@ -1,0 +1,27 @@
+/// The reporting date and the generated-data notice.
+table 'Report Info'
+
+	column 'As Of Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+	column 'Note Text'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: data_note
+
+	partition 'Report Info' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "report_info"]}[Data],
+					Selected = Table.SelectColumns(Data, {"as_of_date", "data_note"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"as_of_date", type date},
+						{"data_note", type text}
+					})
+				in
+					Typed

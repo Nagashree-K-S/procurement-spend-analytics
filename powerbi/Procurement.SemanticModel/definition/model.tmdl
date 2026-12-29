@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table 'Key Measures'
+ref table Date
+ref table Category
+ref table Vendor
+ref table Item
+ref table Department
+ref table 'Order Line'
+ref table Invoice
+ref table Tender
+ref table 'Report Info'

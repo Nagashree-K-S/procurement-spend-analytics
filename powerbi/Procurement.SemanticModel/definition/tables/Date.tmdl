@@ -1,0 +1,65 @@
+/// Calendar by day. The fiscal year runs from April to March.
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: 'Month Start'
+
+	column 'Fiscal Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column 'Fiscal Quarter'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column 'Fiscal Month Number'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: fiscal_month_number
+
+	column 'Month Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: 'Fiscal Month Number'
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "dim_date"]}[Data],
+					Selected = Table.SelectColumns(Data, {"date_key", "month_start", "month_label", "fiscal_year", "fiscal_quarter", "fiscal_month_number", "month_name"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"date_key", type date},
+						{"month_start", type date},
+						{"month_label", type text},
+						{"fiscal_year", type text},
+						{"fiscal_quarter", type text},
+						{"fiscal_month_number", Int64.Type},
+						{"month_name", type text}
+					})
+				in
+					Typed

@@ -1,0 +1,57 @@
+// Proves that Power BI and SQL agree. Run it in DAX query view, copy the whole result with
+// headers, paste it into a text file, then run:
+//     .\.venv\Scripts\procurement check-powerbi <that file>
+// It compares every value with reporting.v_control_totals, to the paisa.
+EVALUATE
+UNION (
+    ROW (
+        "slice", "Total",
+        "member", "All",
+        "Spend", FORMAT ( COALESCE ( [Spend], 0 ), "0.00", "en-US" ),
+        "Order Lines", FORMAT ( COALESCE ( [Order Line Count], 0 ), "0.00", "en-US" ),
+        "Judged Lines", FORMAT ( COALESCE ( [Judged Line Count], 0 ), "0.00", "en-US" ),
+        "Late Lines", FORMAT ( COALESCE ( [Late Line Count], 0 ), "0.00", "en-US" ),
+        "Total Days Late", FORMAT ( COALESCE ( [Total Days Late], 0 ), "0.00", "en-US" ),
+        "Paid Above Benchmark", FORMAT ( COALESCE ( [Paid Above Benchmark], 0 ), "0.00", "en-US" ),
+        "Invoiced Amount", FORMAT ( COALESCE ( [Invoiced Amount], 0 ), "0.00", "en-US" ),
+        "Price Overbilled", FORMAT ( COALESCE ( [Price Overbilled], 0 ), "0.00", "en-US" ),
+        "Quantity Overbilled", FORMAT ( COALESCE ( [Quantity Overbilled], 0 ), "0.00", "en-US" ),
+        "Tenders", FORMAT ( COALESCE ( [Tender Count], 0 ), "0.00", "en-US" ),
+        "Completed Tenders", FORMAT ( COALESCE ( [Completed Tender Count], 0 ), "0.00", "en-US" ),
+        "Total Cycle Days", FORMAT ( COALESCE ( [Total Cycle Days], 0 ), "0.00", "en-US" )
+    ),
+    SELECTCOLUMNS (
+        VALUES ( 'Date'[Fiscal Year] ),
+        "slice", "Fiscal year",
+        "member", 'Date'[Fiscal Year],
+        "Spend", FORMAT ( COALESCE ( [Spend], 0 ), "0.00", "en-US" ),
+        "Order Lines", FORMAT ( COALESCE ( [Order Line Count], 0 ), "0.00", "en-US" ),
+        "Judged Lines", FORMAT ( COALESCE ( [Judged Line Count], 0 ), "0.00", "en-US" ),
+        "Late Lines", FORMAT ( COALESCE ( [Late Line Count], 0 ), "0.00", "en-US" ),
+        "Total Days Late", FORMAT ( COALESCE ( [Total Days Late], 0 ), "0.00", "en-US" ),
+        "Paid Above Benchmark", FORMAT ( COALESCE ( [Paid Above Benchmark], 0 ), "0.00", "en-US" ),
+        "Invoiced Amount", FORMAT ( COALESCE ( [Invoiced Amount], 0 ), "0.00", "en-US" ),
+        "Price Overbilled", FORMAT ( COALESCE ( [Price Overbilled], 0 ), "0.00", "en-US" ),
+        "Quantity Overbilled", FORMAT ( COALESCE ( [Quantity Overbilled], 0 ), "0.00", "en-US" ),
+        "Tenders", FORMAT ( COALESCE ( [Tender Count], 0 ), "0.00", "en-US" ),
+        "Completed Tenders", FORMAT ( COALESCE ( [Completed Tender Count], 0 ), "0.00", "en-US" ),
+        "Total Cycle Days", FORMAT ( COALESCE ( [Total Cycle Days], 0 ), "0.00", "en-US" )
+    ),
+    SELECTCOLUMNS (
+        VALUES ( Category[Category] ),
+        "slice", "Category",
+        "member", Category[Category],
+        "Spend", FORMAT ( COALESCE ( [Spend], 0 ), "0.00", "en-US" ),
+        "Order Lines", FORMAT ( COALESCE ( [Order Line Count], 0 ), "0.00", "en-US" ),
+        "Judged Lines", FORMAT ( COALESCE ( [Judged Line Count], 0 ), "0.00", "en-US" ),
+        "Late Lines", FORMAT ( COALESCE ( [Late Line Count], 0 ), "0.00", "en-US" ),
+        "Total Days Late", FORMAT ( COALESCE ( [Total Days Late], 0 ), "0.00", "en-US" ),
+        "Paid Above Benchmark", FORMAT ( COALESCE ( [Paid Above Benchmark], 0 ), "0.00", "en-US" ),
+        "Invoiced Amount", FORMAT ( COALESCE ( [Invoiced Amount], 0 ), "0.00", "en-US" ),
+        "Price Overbilled", FORMAT ( COALESCE ( [Price Overbilled], 0 ), "0.00", "en-US" ),
+        "Quantity Overbilled", FORMAT ( COALESCE ( [Quantity Overbilled], 0 ), "0.00", "en-US" ),
+        "Tenders", FORMAT ( COALESCE ( [Tender Count], 0 ), "0.00", "en-US" ),
+        "Completed Tenders", FORMAT ( COALESCE ( [Completed Tender Count], 0 ), "0.00", "en-US" ),
+        "Total Cycle Days", FORMAT ( COALESCE ( [Total Cycle Days], 0 ), "0.00", "en-US" )
+    )
+)

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "spend_overview",
+    "vendor_performance",
+    "price_differences",
+    "tender_cycle_time"
+  ],
+  "activePageName": "spend_overview"
+}

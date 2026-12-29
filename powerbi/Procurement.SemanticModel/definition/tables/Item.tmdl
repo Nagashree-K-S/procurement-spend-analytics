@@ -1,0 +1,47 @@
+/// One row per item.
+table Item
+
+	column 'Item Key'
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: item_key
+
+	column 'Item Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_code
+
+	column 'Item Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_name
+
+	column 'Item Category'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: item_category
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: unit
+
+	partition Item = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "dim_item"]}[Data],
+					Selected = Table.SelectColumns(Data, {"item_key", "item_code", "item_name", "item_category", "unit"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"item_key", Int64.Type},
+						{"item_code", type text},
+						{"item_name", type text},
+						{"item_category", type text},
+						{"unit", type text}
+					})
+				in
+					Typed

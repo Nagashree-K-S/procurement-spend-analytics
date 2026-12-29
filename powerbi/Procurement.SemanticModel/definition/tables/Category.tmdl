@@ -1,0 +1,28 @@
+/// Item category. Filters orders, invoices and tenders alike.
+table Category
+
+	column 'Category Key'
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_name
+
+	partition Category = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "dim_category"]}[Data],
+					Selected = Table.SelectColumns(Data, {"category_key", "category_name"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"category_key", Int64.Type},
+						{"category_name", type text}
+					})
+				in
+					Typed

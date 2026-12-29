@@ -1,0 +1,157 @@
+/// One row per tender. Stage days are filled only when an order followed.
+table Tender
+
+	column 'Tender Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: tender_key
+
+	column 'Tender Number'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tender_number
+
+	column 'Category Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_key
+
+	column 'Vendor Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendor_key
+
+	column 'Tender Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tender_status
+
+	column 'Request Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: request_date
+
+	column 'Published Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: published_date
+
+	column 'Closing Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: closing_date
+
+	column 'Award Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: award_date
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column 'Bids Received'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: bids_received
+
+	column 'Bid Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bid_band
+
+	column 'Estimated Value'
+		dataType: decimal
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: estimated_value
+
+	column 'Awarded Amount'
+		dataType: decimal
+		formatString: "₹"#,0.00
+		summarizeBy: none
+		sourceColumn: awarded_amount
+
+	column 'Is Completed'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_completed
+
+	column 'Preparation Days'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: preparation_days
+
+	column 'Bidding Days'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: bidding_days
+
+	column 'Evaluation Days'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: evaluation_days
+
+	column 'Ordering Days'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: ordering_days
+
+	column 'Cycle Days'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: cycle_days
+
+	partition Tender = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "fact_tender"]}[Data],
+					Selected = Table.SelectColumns(Data, {"tender_key", "tender_number", "category_key", "department_key", "vendor_key", "tender_status", "request_date", "published_date", "closing_date", "award_date", "order_date", "bids_received", "bid_band", "estimated_value", "awarded_amount", "is_completed", "preparation_days", "bidding_days", "evaluation_days", "ordering_days", "cycle_days"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"tender_key", Int64.Type},
+						{"tender_number", type text},
+						{"category_key", Int64.Type},
+						{"department_key", Int64.Type},
+						{"vendor_key", Int64.Type},
+						{"tender_status", type text},
+						{"request_date", type date},
+						{"published_date", type date},
+						{"closing_date", type date},
+						{"award_date", type date},
+						{"order_date", type date},
+						{"bids_received", Int64.Type},
+						{"bid_band", type text},
+						{"estimated_value", Currency.Type},
+						{"awarded_amount", Currency.Type},
+						{"is_completed", type logical},
+						{"preparation_days", Int64.Type},
+						{"bidding_days", Int64.Type},
+						{"evaluation_days", Int64.Type},
+						{"ordering_days", Int64.Type},
+						{"cycle_days", Int64.Type}
+					})
+				in
+					Typed

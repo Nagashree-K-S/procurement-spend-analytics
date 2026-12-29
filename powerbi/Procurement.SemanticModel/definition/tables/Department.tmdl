@@ -1,0 +1,46 @@
+/// One row per department and site, plus "Unknown".
+table Department
+
+	column 'Department Key'
+		dataType: int64
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: department_key
+
+	column 'Department Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: department_code
+
+	column Department
+		dataType: string
+		summarizeBy: none
+		sourceColumn: department_name
+
+	column Site
+		dataType: string
+		summarizeBy: none
+		sourceColumn: site
+
+	column 'Department and Site'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: department_site
+
+	partition Department = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+					Data = Source{[Schema = "mart", Item = "dim_department"]}[Data],
+					Selected = Table.SelectColumns(Data, {"department_key", "department_code", "department_name", "site", "department_site"}),
+					Typed = Table.TransformColumnTypes(Selected, {
+						{"department_key", Int64.Type},
+						{"department_code", type text},
+						{"department_name", type text},
+						{"site", type text},
+						{"department_site", type text}
+					})
+				in
+					Typed
